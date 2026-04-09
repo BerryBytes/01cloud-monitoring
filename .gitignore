@@ -1,0 +1,7 @@
+.env
+data
+cover.out
+target/
+dist/
+bin/
+.codex

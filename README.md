@@ -1,6 +1,6 @@
 # 01Cloud Monitoring
 
-[![Go Version](https://img.shields.io/badge/Go-1.22-0f766e?style=for-the-badge&logo=go)](#tech-stack)
+[![Go Version](https://img.shields.io/badge/Go-1.27-0f766e?style=for-the-badge&logo=go)](#tech-stack)
 [![License](https://img.shields.io/badge/License-Apache%202.0-1d4ed8?style=for-the-badge)](/home/berrybytes/Desktop/berrybytes/01cloud-monitoring/LICENSE)
 [![API](https://img.shields.io/badge/API-Gin-111827?style=for-the-badge)](#api-surface)
 [![Kubernetes](https://img.shields.io/badge/Platform-Kubernetes-2563eb?style=for-the-badge&logo=kubernetes)](#overview)
@@ -75,7 +75,7 @@ flowchart LR
 
 | Layer | Tools |
 | --- | --- |
-| Language | Go 1.22 |
+| Language | Go 1.27 |
 | HTTP API | Gin |
 | Database | PostgreSQL with GORM |
 | Cluster Integration | Kubernetes `client-go` |
@@ -99,7 +99,7 @@ flowchart LR
 
 ### Prerequisites
 
-- Go `1.22` or newer
+- Go `1.27` or newer (the `toolchain` line in `go.mod` auto-downloads it)
 - PostgreSQL
 - Kubernetes cluster credentials for the environments you want to inspect
 - Docker, if you want to use containerized lint/test targets
@@ -176,6 +176,14 @@ The application reads configuration from `.env`.
 ### Container-based commands
 
 The Docker-based `make test` and `make lint` targets assume SSH-backed access to the private dependency during build.
+
+### Spec-driven development (Spec Kit)
+
+New features follow [GitHub Spec Kit](https://github.com/github/spec-kit). Project principles live in `.specify/memory/constitution.md`; specs are written to `specs/NNN-feature-name/`. In Claude Code run, in order:
+
+`/speckit-specify` → `/speckit-clarify` (optional) → `/speckit-plan` → `/speckit-tasks` → `/speckit-implement` → `/speckit-converge`
+
+Install the CLI with `uv tool install specify-cli` (only needed to upgrade or add integrations: `specify integration install <agent>`).
 
 ## API Surface
 

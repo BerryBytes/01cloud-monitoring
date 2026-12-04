@@ -443,7 +443,7 @@ func AlertManagerRequest(req *models.HttpRequest) (map[string]interface{}, int, 
 		logrus.Error("Error sending request ::", err)
 		return nil, http.StatusBadRequest, err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	respBody, err := io.ReadAll(resp.Body)
 	if err != nil {
 		logrus.Error("Error reading response body:", err)

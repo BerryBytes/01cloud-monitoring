@@ -16,7 +16,8 @@ on:
 permissions:
   contents: read
 
-# push and pull_request runs for the same branch share one group.
+# A newer push (or PR update) cancels the older in-progress run for the same branch.
+# Push and pull_request runs use separate groups, so neither cancels the other.
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
   cancel-in-progress: true

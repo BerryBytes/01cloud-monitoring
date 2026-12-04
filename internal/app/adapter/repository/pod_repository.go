@@ -9,7 +9,6 @@ import (
 	"github.com/BerryBytes/01cloud-monitoring/internal/app/models"
 
 	"github.com/sirupsen/logrus"
-	log "github.com/sirupsen/logrus"
 
 	v1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/client/clientset/clientset/typed/apiextensions/v1"
@@ -40,7 +39,7 @@ func PodList(namespace string, client Client) (*[]models.Pod, error) {
 			port, _ := json.Marshal(k)
 			err = json.Unmarshal(port, &container)
 			if err != nil {
-				log.Error(err)
+				logrus.Error(err)
 				continue
 			}
 			containerList = append(containerList, container)
@@ -72,7 +71,7 @@ func ContainerList(namespace string, name string, client Client) (*[]models.Cont
 		port, _ := json.Marshal(j)
 		err = json.Unmarshal(port, &container)
 		if err != nil {
-			log.Error(err)
+			logrus.Error(err)
 			continue
 		}
 		container.CreatedAt = pod.CreationTimestamp.Time
@@ -87,7 +86,7 @@ func VpaRecommendation(namespace, deployment string, client *vpa.Clientset) (*mo
 	if err != nil {
 		return nil, err
 	}
-	log.Info("getting vpa", getVpa)
+	logrus.Info("getting vpa", getVpa)
 	recommendations := getVpa.Status.Recommendation.ContainerRecommendations[0]
 	return &models.Vpa{
 		ContainerName: recommendations.ContainerName,
@@ -145,14 +144,14 @@ func GetPodAnnotationsAndLabels(namespace string, name string, client Client) (*
 	defer cancel()
 	pod, err := client.Clientset.CoreV1().Pods(namespace).Get(globalCtx, name, metav1.GetOptions{})
 	if err != nil {
-		log.Error("error getting pod :: ", err)
+		logrus.Error("error getting pod :: ", err)
 		return nil, err
 	}
 	kind, name := GetDeployAndStsName(pod.OwnerReferences)
 	if kind == "statefulset" {
 		sts, err := client.Clientset.AppsV1().StatefulSets(namespace).Get(globalCtx, name, metav1.GetOptions{})
 		if err != nil {
-			log.Info("error getting sts :: ", err)
+			logrus.Info("error getting sts :: ", err)
 			return nil, err
 		}
 		podLabels.MatchLabels = sts.Spec.Selector.MatchLabels
@@ -160,7 +159,7 @@ func GetPodAnnotationsAndLabels(namespace string, name string, client Client) (*
 	if kind == "deployment" {
 		deploy, err := client.Clientset.AppsV1().Deployments(namespace).Get(globalCtx, name, metav1.GetOptions{})
 		if err != nil {
-			log.Info("error getting deployment :: ", err)
+			logrus.Info("error getting deployment :: ", err)
 			return nil, err
 		}
 		podLabels.MatchLabels = deploy.Spec.Selector.MatchLabels
@@ -180,14 +179,14 @@ func UpdatePodAnnotationsAndLabels(podLabels *models.PodLabels, client Client) (
 	defer cancel()
 	pod, err := client.Clientset.CoreV1().Pods(namespace).Get(globalCtx, name, metav1.GetOptions{})
 	if err != nil {
-		log.Error("get pod error :: ", err)
+		logrus.Error("get pod error :: ", err)
 		return nil, err
 	}
 	kind, name := GetDeployAndStsName(pod.OwnerReferences)
 	if kind == "statefulset" {
 		sts, err := client.Clientset.AppsV1().StatefulSets(namespace).Get(globalCtx, name, metav1.GetOptions{})
 		if err != nil {
-			log.Error("get sts error :: ", err)
+			logrus.Error("get sts error :: ", err)
 			return nil, err
 		}
 		if !isMapPresent(sts.Spec.Selector.MatchLabels, podLabels.Labels) {
@@ -197,7 +196,7 @@ func UpdatePodAnnotationsAndLabels(podLabels *models.PodLabels, client Client) (
 		sts.Spec.Template.Labels = podLabels.Labels
 		stsUpdate, err := client.Clientset.AppsV1().StatefulSets(namespace).Update(globalCtx, sts, metav1.UpdateOptions{})
 		if err != nil {
-			log.Error("sts update error :: ", err)
+			logrus.Error("sts update error :: ", err)
 			return nil, err
 		}
 		updatedLabels.Annotations = stsUpdate.Spec.Template.GetAnnotations()

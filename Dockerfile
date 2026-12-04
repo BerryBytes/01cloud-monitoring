@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:experimental
-FROM golangci/golangci-lint:latest AS base
+FROM golangci/golangci-lint:v2.15.0 AS base
 
 WORKDIR /app
 COPY go.* ./
@@ -18,7 +18,7 @@ FROM base AS build
 RUN --mount=type=ssh CGO_ENABLED=0 GOOS=linux go build -o main .
 
 
-FROM alpine:latest AS final
+FROM alpine:3.25 AS final
 WORKDIR /app
 RUN touch .env
 COPY --from=build /app/main .

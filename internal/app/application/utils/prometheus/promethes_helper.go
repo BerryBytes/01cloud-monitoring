@@ -72,19 +72,19 @@ func (p Prometheus) PodAndContainerInsight(insight *models.Insight, environment 
 		Step:  step,
 	}
 	cpuQuery := fmt.Sprintf(`sum(rate(container_cpu_usage_seconds_total{namespace="%s"}[%vm])) by (%s)`, namespace, step.Minutes(), monitorType)
-	cpuUsages, _, err := v1api.QueryRange(ctx, cpuQuery, r)
+	cpuUsages, _, _, err := v1api.QueryRange(ctx, cpuQuery, r)
 	if err != nil {
 		log.Error("error occured getting cpu usage ", err)
 	}
-	memoryUsages, _, err := v1api.QueryRange(ctx, fmt.Sprintf(`sum(container_memory_working_set_bytes{cluster="", namespace="%s", container!="", image!=""}) by (%s)`, namespace, monitorType), r)
+	memoryUsages, _, _, err := v1api.QueryRange(ctx, fmt.Sprintf(`sum(container_memory_working_set_bytes{cluster="", namespace="%s", container!="", image!=""}) by (%s)`, namespace, monitorType), r)
 	if err != nil {
 		log.Error("error occured getting memory usage ", err)
 	}
-	receivedBandwidth, _, err := v1api.QueryRange(ctx, fmt.Sprintf("sum(irate(container_network_receive_bytes_total{namespace=~\"%s\"}[%vm])) by (%s)", namespace, step.Minutes(), monitorType), r)
+	receivedBandwidth, _, _, err := v1api.QueryRange(ctx, fmt.Sprintf("sum(irate(container_network_receive_bytes_total{namespace=~\"%s\"}[%vm])) by (%s)", namespace, step.Minutes(), monitorType), r)
 	if err != nil {
 		log.Error("error occured getting receive bandwidth :: ", err)
 	}
-	transmitedBandwidth, _, err := v1api.QueryRange(ctx, fmt.Sprintf("sum(irate(container_network_transmit_bytes_total{namespace=~\"%s\"}[%vm])) by (%s)", namespace, step.Minutes(), monitorType), r)
+	transmitedBandwidth, _, _, err := v1api.QueryRange(ctx, fmt.Sprintf("sum(irate(container_network_transmit_bytes_total{namespace=~\"%s\"}[%vm])) by (%s)", namespace, step.Minutes(), monitorType), r)
 	if err != nil {
 		log.Error("error occured getting transmit bandwidth :: ", err)
 	}

@@ -8,7 +8,6 @@ import (
 
 	"github.com/BerryBytes/01cloud-monitoring/internal/app/models"
 
-	"github.com/sirupsen/logrus"
 	log "github.com/sirupsen/logrus"
 
 	v1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
@@ -229,9 +228,9 @@ func RestartPod(namespace, name, restartType string, client Client) error {
 	globalCtx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	_, err := client.Clientset.CoreV1().Pods(namespace).Get(globalCtx, name, metav1.GetOptions{})
-	logrus.Info("poderr:", err)
+	log.Info("poderr:", err)
 	if err == nil {
-		logrus.Info("data:")
+		log.Info("data:")
 		if restartType == "force" {
 			propagationPolicy := metav1.DeletePropagationBackground
 			err = client.Clientset.CoreV1().Pods(namespace).Delete(context.TODO(), name, metav1.DeleteOptions{
